@@ -70,7 +70,7 @@ app.use(express.urlencoded({ limit: "15mb", extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 app.use(cors(corsOptions));
-app.options("(.*)", cors(corsOptions));
+app.options("/*splat", cors(corsOptions));
 
 // Health Check for Render/Railway
 app.get("/health", (req, res) => {
