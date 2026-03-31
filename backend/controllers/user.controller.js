@@ -93,7 +93,7 @@ const loginUser = async (req, res) => {
 const logoutUser = (req, res) => {
   try {
     // Check if the application is running in production environment
-    const isProd = process.env.NODE_ENV === "production" || process.env.FRONTEND_URL;
+    const isProd = process.env.NODE_ENV === "production" && process.env.USE_LOCAL_FRONTEND !== "true";
     res.cookie("token", "", {
       httpOnly: true,
       secure: !!isProd,
@@ -296,7 +296,7 @@ const deleteProfile = async (req, res) => {
     await User.findByIdAndDelete(userId);
 
     // Clear authentication cookie
-    const isProd = process.env.NODE_ENV === "production" || process.env.FRONTEND_URL;
+    const isProd = process.env.NODE_ENV === "production" && process.env.USE_LOCAL_FRONTEND !== "true";
     res.cookie("token", "", {
       httpOnly: true,
       secure: !!isProd,

@@ -1,3 +1,5 @@
+import { API_BASE_URL } from "../config/apiBase";
+
 export const uploadImage = async (file) => {
   try {
     if (!file) throw new Error("No file provided");
@@ -11,7 +13,7 @@ export const uploadImage = async (file) => {
 
     console.log("📤 Uploading image...");
 
-    const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/upload`, {
+    const res = await fetch(`${API_BASE_URL}/api/upload`, {
       method: "POST",
       body: formData,
       credentials: "include",

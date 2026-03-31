@@ -1,7 +1,8 @@
 import axios from "axios";
+import { API_BASE_URL } from "../config/apiBase";
 
-const API_URL = `${import.meta.env.VITE_API_BASE_URL}/api/admin`;
-const UPLOAD_URL = `${import.meta.env.VITE_API_BASE_URL}/api/upload`;
+const API_URL = `${API_BASE_URL}/api/admin`;
+const UPLOAD_URL = `${API_BASE_URL}/api/upload`;
 
 const getAuthHeaders = () => {
     // Assuming token is stored in cookie, simply setting credentials true is enough for browser

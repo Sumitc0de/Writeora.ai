@@ -1,4 +1,4 @@
-const cloudinary = require("../config/cloudinary");
+const cloudinary = require("../config/cloudinaryConfig");
 const fs = require("fs");
 
 exports.uploadPdf = async (req, res) => {

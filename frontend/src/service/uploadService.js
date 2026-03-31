@@ -1,6 +1,7 @@
 import axios from "axios";
+import { API_BASE_URL } from "../config/apiBase";
 
-const UPLOAD_URL = `${import.meta.env.VITE_API_BASE_URL}/api/upload`;
+const UPLOAD_URL = `${API_BASE_URL}/api/upload`;
 
 export const uploadPdf = async (file) => {
     const formData = new FormData();

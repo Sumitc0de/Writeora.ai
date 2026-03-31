@@ -1,4 +1,6 @@
-const API_BASE = `${import.meta.env.VITE_API_BASE_URL}/api/user`;
+import { API_BASE_URL } from "../config/apiBase";
+
+const API_BASE = `${API_BASE_URL}/api/user`;
 
 // Update username
 export const updateUsername = async (username) => {

@@ -6,7 +6,7 @@ const createTokenCookie = (res, userId) => {
     expiresIn: "7d",
   });
 
-  const isProd = process.env.NODE_ENV === "production" || process.env.FRONTEND_URL;
+  const isProd = process.env.NODE_ENV === "production" && process.env.USE_LOCAL_FRONTEND !== "true";
 
   const cookieOptions = {
     httpOnly: true,

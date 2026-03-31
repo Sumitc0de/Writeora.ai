@@ -1,69 +1,92 @@
-require('dotenv').config();
-const express = require('express');
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const path = require("path");
+const cookieParser = require("cookie-parser");
+
 const app = express();
-const port = 5000;
-const cors = require('cors');
-const path = require("path")
-const cookieParser = require("cookie-parser")
+const port = process.env.PORT || 5000;
 
 // import modules
-const connectDB = require('./config/db');
-const userRoutes = require('./routes/user.route'); // ✅ your user routes
-const postRoutes = require("./routes/posts.route")
-const uploadRoutes = require('./routes/upload.route')
-const aiRoutes = require('./routes/ai.route')
+const connectDB = require("./config/db");
+const userRoutes = require("./routes/user.route");
+const postRoutes = require("./routes/posts.route");
+const uploadRoutes = require("./routes/upload.route");
+const aiRoutes = require("./routes/ai.route");
+
+const useLocalFrontend = process.env.USE_LOCAL_FRONTEND === "true";
+const localFrontendUrl = process.env.LOCAL_FRONTEND_URL || "http://localhost:5173";
+const prodFrontendUrl = process.env.PROD_FRONTEND_URL || "https://writeora-2w2z.onrender.com";
+
+const configuredOrigins = [
+  useLocalFrontend ? localFrontendUrl : prodFrontendUrl,
+  process.env.CORS_ORIGINS
+]
+  .filter(Boolean)
+  .flatMap((value) => value.split(","))
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://writeora-v1.vercel.app",
+  "https://writeora-2w2z.onrender.com",
+  ...configuredOrigins,
+]);
+
+const localDevOriginPattern =
+  /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3})(:\d+)?$/;
+
+const corsOptions = {
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: [
+    "Origin",
+    "X-Requested-With",
+    "Content-Type",
+    "Accept",
+    "Authorization",
+  ],
+  origin: (origin, callback) => {
+    // Requests from curl/Postman may not include an Origin header.
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.has(origin)) return callback(null, true);
+
+    // Allow LAN/local dev origins without hardcoding each machine IP.
+    if (process.env.NODE_ENV !== "production" && localDevOriginPattern.test(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+};
+
 // Middlewares
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ limit: "10mb", extended: true }));
 app.use(cookieParser());
-app.use(express.static(path.join(__dirname, "public")))
-const allowedOrigins = [
-  "http://localhost:5173",
-  "https://writeora-ai.vercel.app",
-  "https://writeora-v1.vercel.app",
-  "https://writeora-2w2z.onrender.com",
-];
-
-app.use((req, res, next) => {
-  const origin = req.headers.origin;
-
-  if (allowedOrigins.includes(origin)) {
-    res.header("Access-Control-Allow-Origin", origin);
-    res.header("Access-Control-Allow-Credentials", "true");
-    res.header(
-      "Access-Control-Allow-Headers",
-      "Origin, X-Requested-With, Content-Type, Accept, Authorization"
-    );
-    res.header(
-      "Access-Control-Allow-Methods",
-      "GET, POST, PUT, PATCH, DELETE, OPTIONS"
-    );
-  }
-
-  // 🔥 VERY IMPORTANT
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(204);
-  }
-
-  next();
-});
-
+app.use(express.static(path.join(__dirname, "public")));
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 
 // DB Connection
 connectDB();
 
 // Test Route
-app.get('/', (req, res) => {
+app.get("/", (req, res) => {
   res.send("Welcome to server");
 });
 
 // API Routes
-app.use('/api/user', userRoutes); // ✅ attach routes
-app.use('/api/posts', postRoutes)
-app.use('/api/upload', uploadRoutes)
-app.use('/api/ai', aiRoutes)
-app.use('/api/learn', require('./routes/learn.route'));
-app.use('/api/admin', require('./routes/admin.route'));
+app.use("/api/user", userRoutes);
+app.use("/api/posts", postRoutes);
+app.use("/api/upload", uploadRoutes);
+app.use("/api/ai", aiRoutes);
+app.use("/api/learn", require("./routes/learn.route"));
+app.use("/api/admin", require("./routes/admin.route"));
+
 // Start Server
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);
