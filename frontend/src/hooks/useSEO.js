@@ -1,28 +1,49 @@
 import { useEffect } from 'react';
 
-export const useSEO = ({ title, description, keywords, schema }) => {
+export const useSEO = ({ title, description, keywords, image, url, type = 'website', schema }) => {
     useEffect(() => {
-        // Update Title
+        // --- 1. Basic Meta Tags ---
         if (title) {
-            document.title = `${title} | Writeora`;
+            document.title = `${title} | Writeora.ai`;
         }
 
-        // Update Meta Tags
-        const setMeta = (name, content) => {
+        const setMeta = (attr, value, content) => {
             if (!content) return;
-            let meta = document.querySelector(`meta[name="${name}"]`);
+            let meta = document.querySelector(`meta[${attr}="${value}"]`);
             if (!meta) {
                 meta = document.createElement('meta');
-                meta.name = name;
+                meta.setAttribute(attr, value);
                 document.head.appendChild(meta);
             }
-            meta.content = content;
+            meta.setAttribute('content', content);
         };
 
-        setMeta('description', description);
-        setMeta('keywords', keywords);
+        setMeta('name', 'description', description);
+        setMeta('name', 'keywords', keywords);
 
-        // Schema Markup
+        // --- 2. Open Graph (OG) ---
+        setMeta('property', 'og:title', title);
+        setMeta('property', 'og:description', description);
+        setMeta('property', 'og:type', type);
+        setMeta('property', 'og:url', url || window.location.href);
+        setMeta('property', 'og:image', image || '/logo.png');
+
+        // --- 3. Twitter Cards ---
+        setMeta('name', 'twitter:card', 'summary_large_image');
+        setMeta('name', 'twitter:title', title);
+        setMeta('name', 'twitter:description', description);
+        setMeta('name', 'twitter:image', image || '/logo.png');
+
+        // --- 4. Canonical URL ---
+        let link = document.querySelector('link[rel="canonical"]');
+        if (!link) {
+            link = document.createElement('link');
+            link.setAttribute('rel', 'canonical');
+            document.head.appendChild(link);
+        }
+        link.setAttribute('href', url || window.location.href);
+
+        // --- 5. JSON-LD Schema ---
         if (schema) {
             let script = document.querySelector('script[type="application/ld+json"]');
             if (!script) {
@@ -33,10 +54,5 @@ export const useSEO = ({ title, description, keywords, schema }) => {
             script.text = JSON.stringify(schema);
         }
 
-        // Cleanup function? 
-        // Usually not strictly needed for single page apps transition unless we want to clear them, 
-        // but React Router usually handles the view change. 
-        // Ideally we would revert to default on unmount, but for now we settle for the next page overwriting it.
-
-    }, [title, description, keywords, schema]);
+    }, [title, description, keywords, image, url, type, schema]);
 };

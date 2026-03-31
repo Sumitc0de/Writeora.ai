@@ -55,3 +55,15 @@ export const deleteLesson = async (id) => {
     const { data } = await axios.delete(`${API_URL}/lessons/${id}`, getAuthHeaders());
     return data;
 };
+
+// --- Progress ---
+
+export const markLessonComplete = async (lessonId) => {
+    const { data } = await axios.post(`${API_URL}/progress/complete`, { lessonId }, getAuthHeaders());
+    return data;
+};
+
+export const getUserProgress = async () => {
+    const { data } = await axios.get(`${API_URL}/progress`, getAuthHeaders());
+    return data;
+};

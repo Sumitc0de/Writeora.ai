@@ -13,14 +13,17 @@ const LandingPage = () => {
   const navigate = useNavigate();
 
   useSEO({
-    title: "Write Manual or AI-Assisted Content - The Hybrid Writing Platform",
-    description: "Writeora gives you total creative control. Write articles manually from scratch or use AI as a co-pilot to speed up your workflow. The best platform for developers to share knowledge.",
-    keywords: "Manual writing platform, AI writing assistant, Hybrid text editor, Developer blogging platform, Free article writer",
+    title: "Writeora.ai - The Next-Gen AI Writing Platform for Creators",
+    description: "Writeora.ai is a futuristic writing ecosystem where human creativity meets AI speed. Write manually or use our Llama 3.3 co-pilot to craft high-ranking articles, tutorials, and technical blogs.",
+    keywords: "AI writing assistant, technical blogging platform, prompt engineering training, futuristic blog engine, Llama 3.3 editor, SEO content generator",
+    image: "/banner.png",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": "Writeora",
+      "name": "Writeora.ai",
+      "alternateName": "Writeora",
       "url": "https://writeora.ai",
+      "description": "Fusion of human creativity and AI-powered efficiency for the modern creator.",
       "potentialAction": {
         "@type": "SearchAction",
         "target": "https://writeora.ai/discover?q={search_term_string}",

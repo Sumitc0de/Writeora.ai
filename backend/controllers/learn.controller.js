@@ -3,13 +3,22 @@ const Lesson = require("../models/lesson.model");
 
 // --- Public ---
 
-// Get all modules (without lessons content)
+// Get all modules (with lessons count/info)
 exports.getAllModules = async (req, res) => {
     try {
         const modules = await LearnModule.find()
             .populate("createdBy", "name")
             .sort({ createdAt: -1 });
-        res.status(200).json(modules);
+
+        const modulesWithLessons = await Promise.all(modules.map(async (m) => {
+            const lessons = await Lesson.find({ module: m._id }).select("title slug duration");
+            return {
+                ...m.toObject(),
+                lessons
+            };
+        }));
+
+        res.status(200).json(modulesWithLessons);
     } catch (error) {
         res.status(500).json({ message: "Error fetching modules", error: error.message });
     }
@@ -139,3 +148,34 @@ exports.deleteLesson = async (req, res) => {
         res.status(500).json({ message: "Error deleting lesson", error: error.message });
     }
 }
+
+// --- Progress ---
+
+// Mark Lesson as Complete
+exports.markLessonComplete = async (req, res) => {
+    try {
+        const { lessonId } = req.body;
+        const User = require("../models/users.model"); 
+        const user = await User.findById(req.user._id);
+
+        if (!user.completedLessons.includes(lessonId)) {
+            user.completedLessons.push(lessonId);
+            await user.save();
+        }
+
+        res.status(200).json({ message: "Lesson marked as complete", completedLessons: user.completedLessons });
+    } catch (error) {
+        res.status(500).json({ message: "Error tracking progress", error: error.message });
+    }
+};
+
+// Get User Progress
+exports.getLessonProgress = async (req, res) => {
+    try {
+        const User = require("../models/users.model");
+        const user = await User.findById(req.user._id).select("completedLessons");
+        res.status(200).json(user.completedLessons);
+    } catch (error) {
+        res.status(500).json({ message: "Error fetching progress", error: error.message });
+    }
+};

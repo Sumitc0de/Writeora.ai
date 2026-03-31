@@ -18,4 +18,8 @@ router.post("/lessons", protect, adminProtect, learnController.createLesson);
 router.put("/lessons/:id", protect, adminProtect, learnController.updateLesson);
 router.delete("/lessons/:id", protect, adminProtect, learnController.deleteLesson);
 
+// 📈 Progress Routes
+router.post("/progress/complete", protect, learnController.markLessonComplete);
+router.get("/progress", protect, learnController.getLessonProgress);
+
 module.exports = router;

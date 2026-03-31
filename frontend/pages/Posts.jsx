@@ -110,21 +110,41 @@ const Posts = () => {
     });
   };
 
+  const postDescription = post.description || 
+    (post.content ? post.content.replace(/<[^>]+>/g, '').substring(0, 160) + '...' : "Read this article on Writeora.ai");
+
   useSEO({
-    title: post ? post.title : "Loading Article...",
-    description: post ? (post.description || post.title) : "Read this article on Writeora.",
-    keywords: post ? `${post.category}, ${post.tags?.join(", ") || "AI, Tech, Guide"}` : "Article, Blog",
+    title: post ? `${post.title}` : "Loading Article...",
+    description: postDescription,
+    keywords: post ? `${post.category}, ${post.tags?.join(", ") || "AI, Tech, Guide"}` : "Article, Blog, Writeora",
+    type: "article",
+    image: post.headerImage?.url,
+    url: window.location.href,
     schema: post ? {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       "headline": post.title,
+      "description": postDescription,
       "image": post.headerImage?.url,
       "datePublished": post.createdAt,
-      "articleBody": post.content?.substring(0, 150) + "...",
+      "dateModified": post.updatedAt || post.createdAt,
       "author": {
         "@type": "Person",
         "name": post.author?.name || "Anonymous",
-        "url": `https://writeora.ai/profile/${post.author?._id}`
+        "url": `https://writeora.ai/profile/${post.author?._id}`,
+        "image": post.author?.avatar?.url || post.author?.avatar
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Writeora.ai",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://writeora.ai/logo.png"
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": window.location.href
       }
     } : null
   });

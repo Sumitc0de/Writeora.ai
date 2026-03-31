@@ -1,21 +1,49 @@
 import React, { useState, useEffect } from "react";
-import { getModules } from "../../data/learnData";
+import { getModules, getUserProgress } from "../../service/learnService";
 import ModuleCard from "../../components/learn/ModuleCard";
 import Background from "../../components/Background";
 import { useSEO } from "../../hooks/useSEO";
 
 const LearnHome = () => {
     const [modules, setModules] = useState([]);
+    const [completedLessons, setCompletedLessons] = useState([]);
+    const [loading, setLoading] = useState(true);
 
     useSEO({
-        title: "Learn AI & Development - Free Courses",
-        description: "Browse our free courses on AI tools, prompt engineering, and modern web development.",
-        keywords: "free ai courses, learn programming, web development tutorials, prompt engineering guide",
+        title: "Master AI & Prompt Engineering - Writeora Academy",
+        description: "Accelerate your career with our free, structured courses on Generative AI, Prompt Engineering, and Modern Full-Stack Development. Designed for the agentic age.",
+        keywords: "learn prompt engineering, free ai courses, LLM training, master generative ai, prompt engineering masterclass, writeora academy",
+        schema: {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": "AI Learning Modules",
+            "description": "Structured curriculum for mastering AI and modern development."
+        }
     });
 
     useEffect(() => {
-        setModules(getModules());
+        const fetchAll = async () => {
+            setLoading(true);
+            try {
+                const mods = await getModules();
+                setModules(mods);
+
+                try {
+                    const progress = await getUserProgress();
+                    setCompletedLessons(progress || []);
+                } catch (err) {
+                    console.log("No progress found or not logged in");
+                }
+            } catch (error) {
+                console.error("Error fetching learning modules:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchAll();
     }, []);
+
+    if (loading) return <div className="min-h-screen bg-[#050505] pt-24 text-center text-white">Loading Modules...</div>;
 
     return (
         <div className="min-h-screen bg-[#050505] text-white pt-24 pb-20 px-4 sm:px-6 lg:px-20 relative overflow-hidden">
@@ -34,7 +62,12 @@ const LearnHome = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {modules.map((module, index) => (
-                        <ModuleCard key={module.id} module={module} index={index} />
+                        <ModuleCard 
+                            key={module._id} 
+                            module={module} 
+                            index={index} 
+                            completedLessons={completedLessons}
+                        />
                     ))}
                 </div>
             </div>

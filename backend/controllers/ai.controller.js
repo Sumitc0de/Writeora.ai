@@ -1,9 +1,9 @@
-const callGemini = require("../services/geminiServices.js");
+const callGroq = require("../services/groqServices.js");
 const cleanOutput = require("../utils/cleanOutput.js");
 const { buildPrompt } = require("../utils/promptBuilder.js");
 
 const handleAIResponse = async (res, prompt) => {
-  const text = await callGemini(prompt);
+  const text = await callGroq(prompt);
   res.json({ success: true, result: cleanOutput(text) });
 };
 

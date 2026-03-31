@@ -30,6 +30,15 @@ Include:
 - Heading structure (h1–h3)
 - Short paragraphs
 - Bullet points where useful
+`,
+
+    "seo-check": `
+Analyze the following content for SEO optimization.
+Provide a structured list of improvements in HTML:
+- Keyword density and placement suggestions.
+- Readability improvements.
+- Header structure optimization.
+- Meta description suggestion.
 `
   };
 

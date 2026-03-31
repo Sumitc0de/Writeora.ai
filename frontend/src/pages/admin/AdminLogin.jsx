@@ -33,6 +33,7 @@ const AdminLogin = () => {
                     <input
                         type="password"
                         placeholder="Enter Admin Password"
+                        autocomplete="current-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-3 text-white mb-6 focus:border-[#F5C542] focus:outline-none transition-colors"

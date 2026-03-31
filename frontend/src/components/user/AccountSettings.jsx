@@ -75,6 +75,7 @@ const AccountSettings = () => {
             <input
               type="password"
               required
+              autocomplete="current-password"
               value={passwords.current}
               onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
               className="w-full px-4 py-2.5 rounded-xl bg-black/20 border border-white/10 focus:border-[#F5C542]/50 outline-none text-white transition"
@@ -87,6 +88,7 @@ const AccountSettings = () => {
               type="password"
               required
               minLength={6}
+              autocomplete="new-password"
               value={passwords.new}
               onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
               className="w-full px-4 py-2.5 rounded-xl bg-black/20 border border-white/10 focus:border-[#F5C542]/50 outline-none text-white transition"
@@ -98,6 +100,7 @@ const AccountSettings = () => {
             <input
               type="password"
               required
+              autocomplete="new-password"
               value={passwords.confirm}
               onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
               className="w-full px-4 py-2.5 rounded-xl bg-black/20 border border-white/10 focus:border-[#F5C542]/50 outline-none text-white transition"
@@ -147,6 +150,7 @@ const AccountSettings = () => {
             <input
               type="password"
               placeholder="Enter password"
+              autocomplete="current-password"
               value={deleteConfirm}
               onChange={(e) => setDeleteConfirm(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl bg-black/20 border border-red-500/20 focus:border-red-500 outline-none text-white transition"

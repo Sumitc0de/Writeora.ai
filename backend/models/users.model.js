@@ -50,6 +50,12 @@ const userSchema = mongoose.Schema({
             ref: "Posts"
         }
     ],
+    completedLessons: [
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Lesson"
+        }
+    ],
     resetPasswordToken: String,
     resetPasswordExpire: Date,
 
